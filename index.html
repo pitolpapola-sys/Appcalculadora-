@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Digital Pro</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(-45deg, #0a0a0a, #121212, #1a1a2e, #16213e);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Efeitos de partículas animadas */
+.particles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 255, 204, 0.3) 0%, rgba(0, 255, 204, 0) 70%);
+  animation: float 15s infinite linear;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+  25% { transform: translateY(-100px) translateX(100px) scale(1.2); opacity: 0.5; }
+  50% { transform: translateY(0) translateX(200px) scale(0.8); opacity: 0.8; }
+  75% { transform: translateY(100px) translateX(100px) scale(1.1); opacity: 0.5; }
+  100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 255, 204, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 255, 204, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 255, 204, 0); }
+}
+
+@keyframes slideIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.app {
+  width: 100%;
+  max-width: 400px;
+  height: 90vh;
+  background: rgba(15, 15, 15, 0.9);
+  border-radius: 30px;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 
+    0 20px 50px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 255, 204, 0.1),
+    inset 0 0 20px rgba(0, 255, 204, 0.05);
+  position: relative;
+  z-index: 10;
+  animation: slideIn 0.8s ease-out;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Cabeçalho com relógio e data */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(0, 255, 204, 0.1);
+}
+
+.clock-container {
+  text-align: left;
+}
+
+.clock {
+  color: #00ffcc;
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+}
+
+.date {
+  color: #80ffeb;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  margin-top: 5px;
+}
+
+.battery {
+  color: #80ffeb;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Display */
+.display-container {
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.display {
+  background: rgba(0, 20, 15, 0.7);
+  color: #00ffcc;
+  font-size: 42px;
+  font-weight: 300;
+  padding: 25px 20px;
+  text-align: right;
+  border-radius: 20px;
+  overflow-x: auto;
+  white-space: nowrap;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-shadow: 
+    inset 0 0 15px rgba(0, 0, 0, 0.8),
+    0 5px 15px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 255, 204, 0.1);
+  text-shadow: 0 0 8px rgba(0, 255, 204, 0.4);
+}
+
+.display-history {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  color: rgba(0, 255, 204, 0.6);
+  font-size: 16px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Teclado */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  flex-grow: 1;
+}
+
+button {
+  border: none;
+  border-radius: 20px;
+  font-size: 24px;
+  font-weight: 400;
+  color: white;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 
+    0 6px 10px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+button::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+button:hover::after {
+  opacity: 1;
+}
+
+button:active {
+  transform: scale(0.95);
+  box-shadow: 
+    0 2px 5px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.num {
+  background: linear-gradient(145deg, #1a1a1a, #252525);
+}
+
+.num:hover {
+  background: linear-gradient(145deg, #252525, #2a2a2a);
+}
+
+.operator {
+  background: linear-gradient(145deg, #00cc9f, #00ffcc);
+  color: #000;
+  font-weight: 500;
+}
+
+.operator:hover {
+  background: linear-gradient(145deg, #00ffcc, #33ffd6);
+  animation: pulse 2s infinite;
+}
+
+.equal {
+  grid-column: span 2;
+  background: linear-gradient(145deg, #ff9500, #ffaa33);
+  color: white;
+  font-weight: 500;
+}
+
+.equal:hover {
+  background: linear-gradient(145deg, #ffaa33, #ffbb55);
+}
+
+.clear {
+  background: linear-gradient(145deg, #ff3b30, #ff5e54);
+  color: white;
+}
+
+.clear:hover {
+  background: linear-gradient(145deg, #ff5e54, #ff7b73);
+}
+
+.memory {
+  background: linear-gradient(145deg, #2a2a2a, #333333);
+  font-size: 20px;
+}
+
+.memory:hover {
+  background: linear-gradient(145deg, #333333, #3a3a3a);
+}
+
+/* Footer */
+.footer {
+  margin-top: 20px;
+  text-align: center;
+  color: rgba(128, 255, 235, 0.5);
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(0, 255, 204, 0.05);
+}
+
+/* Responsividade */
+@media (max-width: 480px) {
+  .app {
+    height: 95vh;
+    max-width: 95vw;
+    padding: 20px;
+  }
+  
+  .display {
+    font-size: 36px;
+    padding: 20px 15px;
+    min-height: 90px;
+  }
+  
+  button {
+    font-size: 22px;
+    border-radius: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+  <!-- Efeito de partículas animadas -->
+  <div class="particles" id="particles"></div>
+  
+  <!-- Calculadora -->
+  <div class="app">
+    <div class="header">
+      <div class="clock-container">
+        <div class="clock" id="clock">00:00:00</div>
+        <div class="date" id="date">01 de janeiro de 2023</div>
+      </div>
+      <div class="battery" id="battery">100% 🔋</div>
+    </div>
+    
+    <div class="display-container">
+      <div class="display-history" id="history"></div>
+      <div class="display" id="display">0</div>
+    </div>
+    
+    <div class="keys">
+      <button class="memory" onclick="memoryClear()">MC</button>
+      <button class="memory" onclick="memoryRecall()">MR</button>
+      <button class="memory" onclick="memoryAdd()">M+</button>
+      <button class="clear" onclick="clearDisplay()">C</button>
+      
+      <button class="num" onclick="appendValue('7')">7</button>
+      <button class="num" onclick="appendValue('8')">8</button>
+      <button class="num" onclick="appendValue('9')">9</button>
+      <button class="operator" onclick="appendValue('/')">÷</button>
+      
+      <button class="num" onclick="appendValue('4')">4</button>
+      <button class="num" onclick="appendValue('5')">5</button>
+      <button class="num" onclick="appendValue('6')">6</button>
+      <button class="operator" onclick="appendValue('*')">×</button>
+      
+      <button class="num" onclick="appendValue('1')">1</button>
+      <button class="num" onclick="appendValue('2')">2</button>
+      <button class="num" onclick="appendValue('3')">3</button>
+      <button class="operator" onclick="appendValue('-')">−</button>
+      
+      <button class="num" onclick="appendValue('0')">0</button>
+      <button class="num" onclick="appendValue('.')">.</button>
+      <button class="operator" onclick="appendValue('+')">+</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+    
+    <div class="footer">
+      CALCULADORA DIGITAL PRO
+    </div>
+  </div>
+
+<script>
+// Elementos DOM
+let display = document.getElementById("display");
+let historyDisplay = document.getElementById("history");
+let memory = 0;
+let lastResult = null;
+
+// Funções da calculadora
+function appendValue(value) {
+  if (display.innerText === "0" || display.innerText === "Erro") {
+    display.innerText = value;
+  } else {
+    display.innerText += value;
+  }
+}
+
+function clearDisplay() {
+  display.innerText = "0";
+  historyDisplay.innerText = "";
+}
+
+function calculate() {
+  try {
+    let expression = display.innerText
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-");
+    
+    // Salvar histórico
+    historyDisplay.innerText = display.innerText + " =";
+    
+    // Calcular resultado
+    let result = eval(expression);
+    
+    // Verificar se o resultado é válido
+    if (isNaN(result) || !isFinite(result)) {
+      throw new Error("Resultado inválido");
+    }
+    
+    // Formatar resultado
+    display.innerText = formatNumber(result);
+    lastResult = result;
+    
+  } catch (error) {
+    display.innerText = "Erro";
+    setTimeout(() => {
+      if (display.innerText === "Erro") {
+        clearDisplay();
+      }
+    }, 1500);
+  }
+}
+
+// Funções de memória
+function memoryClear() {
+  memory = 0;
+  showNotification("Memória limpa");
+}
+
+function memoryRecall() {
+  if (memory !== 0) {
+    display.innerText = formatNumber(memory);
+  } else {
+    showNotification("Memória vazia");
+  }
+}
+
+function memoryAdd() {
+  try {
+    let currentValue = eval(display.innerText
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-"));
+    
+    if (!isNaN(currentValue) && isFinite(currentValue)) {
+      memory += currentValue;
+      showNotification("Valor adicionado à memória");
+    }
+  } catch (error) {
+    showNotification("Erro ao adicionar à memória");
+  }
+}
+
+// Formatar números grandes
+function formatNumber(num) {
+  // Se for um número inteiro muito grande, usar notação exponencial
+  if (Math.abs(num) > 999999999999999) {
+    return num.toExponential(8);
+  }
+  
+  // Se for um número decimal, limitar casas decimais
+  if (num % 1 !== 0) {
+    // Arredondar para no máximo 10 casas decimais
+    let rounded = Math.round(num * 10000000000) / 10000000000;
+    return rounded.toString();
+  }
+  
+  return num.toString();
+}
+
+// Mostrar notificação temporária
+function showNotification(message) {
+  // Criar elemento de notificação
+  let notification = document.createElement("div");
+  notification.innerText = message;
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 255, 204, 0.9);
+    color: #000;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: 500;
+    z-index: 1000;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    animation: fadeInOut 2s ease-in-out;
+  `;
+  
+  // Adicionar ao body
+  document.body.appendChild(notification);
+  
+  // Remover após 2 segundos
+  setTimeout(() => {
+    notification.remove();
+  }, 2000);
+}
+
+// Adicionar estilo para animação de notificação
+let style = document.createElement("style");
+style.textContent = `
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+  }
+`;
+document.head.appendChild(style);
+
+// Sistema de data e hora
+function updateClock() {
+  const now = new Date();
+  
+  // Formatar hora
+  let h = now.getHours().toString().padStart(2, '0');
+  let m = now.getMinutes().toString().padStart(2, '0');
+  let s = now.getSeconds().toString().padStart(2, '0');
+  document.getElementById("clock").innerText = `${h}:${m}:${s}`;
+  
+  // Formatar data
+  const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  
+  let dayName = days[now.getDay()];
+  let day = now.getDate();
+  let month = months[now.getMonth()];
+  let year = now.getFullYear();
+  
+  document.getElementById("date").innerText = `${dayName}, ${day} ${month} ${year}`;
+  
+  // Atualizar bateria simulada
+  updateBattery();
+}
+
+// Simular status da bateria
+function updateBattery() {
+  const now = new Date();
+  // Simular drenagem de bateria ao longo do dia
+  let batteryLevel = 100 - (now.getHours() * 4 + now.getMinutes() / 15);
+  batteryLevel = Math.max(batteryLevel, 15); // Nunca menor que 15%
+  
+  // Arredondar para o múltiplo de 5 mais próximo
+  batteryLevel = Math.round(batteryLevel / 5) * 5;
+  
+  let batteryIcon = "🔋";
+  if (batteryLevel < 20) batteryIcon = "🪫";
+  else if (batteryLevel < 50) batteryIcon = "🔋";
+  
+  document.getElementById("battery").innerHTML = `${batteryLevel}% ${batteryIcon}`;
+}
+
+// Criar partículas animadas
+function createParticles() {
+  const particlesContainer = document.getElementById("particles");
+  const particleCount = 25;
+  
+  for (let i = 0; i < particleCount; i++) {
+    let particle = document.createElement("div");
+    particle.classList.add("particle");
+    
+    // Tamanho aleatório
+    let size = Math.random() * 100 + 50;
+    
+    // Posição aleatória
+    let x = Math.random() * 100;
+    let y = Math.random() * 100;
+    
+    // Atraso aleatório na animação
+    let delay = Math.random() * 15;
+    
+    // Aplicar estilos
+    particle.style.width = `${size}px`;
+    particle.style.height = `${size}px`;
+    particle.style.left = `${x}vw`;
+    particle.style.top = `${y}vh`;
+    particle.style.animationDelay = `${delay}s`;
+    
+    particlesContainer.appendChild(particle);
+  }
+}
+
+// Adicionar suporte para teclado
+document.addEventListener("keydown", function(event) {
+  const key = event.key;
+  
+  // Evitar comportamento padrão para teclas da calculadora
+  if (/[\d\+\-\*\/\.=]|Enter|Escape/.test(key)) {
+    event.preventDefault();
+  }
+  
+  // Mapear teclas
+  if (key >= "0" && key <= "9") {
+    appendValue(key);
+  } else if (key === "+" || key === "-" || key === "*" || key === "/") {
+    appendValue(key);
+  } else if (key === "." || key === ",") {
+    appendValue(".");
+  } else if (key === "Enter" || key === "=") {
+    calculate();
+  } else if (key === "Escape" || key === "Delete") {
+    clearDisplay();
+  } else if (key === "Backspace") {
+    // Remover último caractere
+    if (display.innerText.length > 1 && display.innerText !== "Erro") {
+      display.innerText = display.innerText.slice(0, -1);
+    } else {
+      clearDisplay();
+    }
+  }
+});
+
+// Inicializar
+updateClock();
+setInterval(updateClock, 1000);
+createParticles();
+</script>
+</body>
+</html>
